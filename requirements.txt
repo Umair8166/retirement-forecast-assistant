@@ -1,0 +1,7 @@
+fastapi
+pydantic>=2
+sqlalchemy>=2
+uvicorn
+anthropic
+httpx
+pytest

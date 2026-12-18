@@ -1,0 +1,1373 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Retirement Forecast Assistant</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-muted: #f9fafb;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-soft: #f0fdfa;
+      --accent-border: #99f6e4;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .presets-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-right: 0.25rem;
+    }
+
+    .chip-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 0.375rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent-hover);
+      background: var(--accent-soft);
+    }
+
+    /* Main Grid */
+    .layout {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 1.25rem;
+    }
+
+    .card + .card {
+      margin-top: 1.25rem;
+    }
+
+    .card-title {
+      margin: 0 0 1rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    /* Form Controls */
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    .field-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.35rem;
+    }
+
+    .field-header label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .num-input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 112px;
+      flex-shrink: 0;
+    }
+
+    .num-input-box.wide {
+      width: 100%;
+    }
+
+    .prefix, .suffix {
+      position: absolute;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .prefix { left: 0.65rem; }
+    .suffix { right: 0.65rem; }
+
+    input[type="number"],
+    input[type="text"],
+    input[type="email"],
+    textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.65rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input.has-prefix { padding-left: 1.5rem; }
+    input.has-suffix { padding-right: 1.75rem; }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 1rem 0;
+    }
+
+    details.assumptions {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    details.assumptions summary {
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      list-style: none;
+    }
+
+    details.assumptions summary::-webkit-details-marker { display: none; }
+
+    .real-rate-pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent-hover);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+    }
+
+    .assumptions-body {
+      margin-top: 0.85rem;
+    }
+
+    .prompt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+      margin-top: 0.45rem;
+    }
+
+    .prompt-chip {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .prompt-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent-hover);
+      background: var(--accent-soft);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      font-family: inherit;
+      font-size: 0.925rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-primary:active:not(:disabled) { transform: translateY(1px); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-secondary {
+      padding: 0.5rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-muted);
+      border-color: var(--text-muted);
+    }
+
+    .error-banner {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      font-size: 0.85rem;
+    }
+
+    .error-banner.visible { display: block; }
+
+    /* Right Panel: Status & KPIs */
+    .status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.9rem 1.15rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .status-banner.on-track {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+    }
+
+    .status-banner.shortfall {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .on-track .status-dot { background: var(--success); }
+    .shortfall .status-dot { background: var(--warn); }
+
+    .status-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .status-sub {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    /* Chart */
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 3px;
+      border-radius: 2px;
+    }
+
+    .legend-swatch.dashed {
+      border-top: 2px dashed #d97706;
+      height: 0;
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    svg.chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.94);
+      color: #fff;
+      padding: 0.5rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transition: opacity 0.1s ease;
+      white-space: nowrap;
+      z-index: 10;
+    }
+
+    /* Assistant Card */
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+    }
+
+    .badge.ai {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-hover);
+    }
+
+    .assistant-summary {
+      font-size: 0.95rem;
+      color: var(--text);
+      margin: 0 0 1rem;
+      line-height: 1.6;
+    }
+
+    .assistant-section-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 0 0 0.5rem;
+    }
+
+    .points-list {
+      margin: 0 0 1rem;
+      padding-left: 1.2rem;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .points-list li {
+      margin-bottom: 0.35rem;
+    }
+
+    .actions-grid {
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .action-item {
+      padding: 0.6rem 0.8rem;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: #115e59;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .muted-placeholder {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    /* Scenarios */
+    .scenario-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 640px) {
+      .scenario-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .scenario-group {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.85rem;
+      margin-bottom: 0.6rem;
+      background: var(--surface-muted);
+    }
+
+    .scenario-email {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.4rem;
+    }
+
+    .scenario-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.3rem 0;
+      border-top: 1px solid var(--border);
+      font-size: 0.875rem;
+    }
+
+    .scenario-row:first-of-type {
+      border-top: none;
+    }
+
+    .scenario-pot {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <h1>Retirement Forecast Assistant</h1>
+        <p>Projections in today's money · 4% sustainable withdrawal rule</p>
+      </div>
+      <div class="presets">
+        <span class="presets-label">Presets</span>
+        <button type="button" class="chip-btn" data-preset="starter">Starter (35 → 65)</button>
+        <button type="button" class="chip-btn" data-preset="early">Early Retire (30 → 55)</button>
+        <button type="button" class="chip-btn" data-preset="catchup">Catch-up (50 → 68)</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- Left Column: Inputs -->
+      <aside>
+        <form id="forecast-form" class="card" novalidate>
+          <h2 class="card-title">Your Plan</h2>
+
+          <div class="field">
+            <div class="field-header">
+              <label for="current_age">Current age</label>
+            </div>
+            <div class="input-wrap">
+              <input id="current_age_range" type="range" min="18" max="80" value="35">
+              <div class="num-input-box">
+                <input id="current_age" name="current_age" type="number" min="18" max="80" value="35" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-header">
+              <label for="retirement_age">Retirement age</label>
+            </div>
+            <div class="input-wrap">
+              <input id="retirement_age_range" type="range" min="40" max="85" value="65">
+              <div class="num-input-box">
+                <input id="retirement_age" name="retirement_age" type="number" min="40" max="85" value="65" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-header">
+              <label for="current_savings">Current savings</label>
+            </div>
+            <div class="input-wrap">
+              <input id="current_savings_range" type="range" min="0" max="250000" step="1000" value="20000">
+              <div class="num-input-box">
+                <span class="prefix">£</span>
+                <input id="current_savings" name="current_savings" class="has-prefix" type="number" min="0" step="500" value="20000" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-header">
+              <label for="monthly_contribution">Monthly contribution</label>
+            </div>
+            <div class="input-wrap">
+              <input id="monthly_contribution_range" type="range" min="0" max="3000" step="25" value="400">
+              <div class="num-input-box">
+                <span class="prefix">£</span>
+                <input id="monthly_contribution" name="monthly_contribution" class="has-prefix" type="number" min="0" step="25" value="400" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-header">
+              <label for="target_annual_income">Target annual income <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+            </div>
+            <div class="input-wrap">
+              <input id="target_annual_income_range" type="range" min="0" max="100000" step="1000" value="25000">
+              <div class="num-input-box">
+                <span class="prefix">£</span>
+                <input id="target_annual_income" name="target_annual_income" class="has-prefix" type="number" min="0" step="500" value="25000" placeholder="Optional">
+              </div>
+            </div>
+          </div>
+
+          <details class="assumptions">
+            <summary>
+              <span>Return &amp; inflation assumptions</span>
+              <span class="real-rate-pill" id="real-rate-pill">2.4% real</span>
+            </summary>
+            <div class="assumptions-body two-col">
+              <div class="field" style="margin-bottom:0">
+                <div class="field-header"><label for="annual_return_pct">Annual return</label></div>
+                <div class="num-input-box wide">
+                  <input id="annual_return_pct" name="annual_return_pct" class="has-suffix" type="number" min="-5" max="15" step="0.1" value="5.0">
+                  <span class="suffix">%</span>
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:0">
+                <div class="field-header"><label for="inflation_pct">Inflation</label></div>
+                <div class="num-input-box wide">
+                  <input id="inflation_pct" name="inflation_pct" class="has-suffix" type="number" min="0" max="15" step="0.1" value="2.5">
+                  <span class="suffix">%</span>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <hr class="divider">
+
+          <div class="field">
+            <div class="field-header">
+              <label for="question">Ask the assistant</label>
+            </div>
+            <textarea id="question" name="question" rows="2" minlength="3" maxlength="500" required>Am I on track to retire at 65?</textarea>
+            <div class="prompt-chips">
+              <button type="button" class="prompt-chip" data-q="Am I on track for my target retirement income?">Am I on track?</button>
+              <button type="button" class="prompt-chip" data-q="How much more per month would close any gap?">Close the gap?</button>
+              <button type="button" class="prompt-chip" data-q="What happens if I delay retirement by 3 years?">Delay 3 years?</button>
+            </div>
+          </div>
+
+          <button type="submit" id="submit-btn" class="btn-primary">
+            <span id="submit-text">Update Forecast &amp; Ask Assistant</span>
+          </button>
+
+          <div id="form-error" class="error-banner" role="alert"></div>
+        </form>
+      </aside>
+
+      <!-- Right Column: Results -->
+      <main>
+        <div id="status-banner" class="status-banner">
+          <div class="status-left">
+            <span class="status-dot"></span>
+            <div>
+              <div class="status-title" id="status-title">Calculating projection…</div>
+              <div class="status-sub" id="status-sub">Adjust sliders to see live updates.</div>
+            </div>
+          </div>
+          <span class="badge" id="horizon-badge">30 years</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Projected Pot</div>
+            <div class="kpi-value" id="kpi-pot">—</div>
+            <div class="kpi-sub">In today's money</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Sustainable Income</div>
+            <div class="kpi-value" id="kpi-income">—</div>
+            <div class="kpi-sub" id="kpi-income-monthly">4% annual withdrawal</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Target Comparison</div>
+            <div class="kpi-value" id="kpi-gap">—</div>
+            <div class="kpi-sub" id="kpi-gap-sub">vs. target income</div>
+          </div>
+        </div>
+
+        <section class="card">
+          <div class="chart-header">
+            <h2 class="card-title" style="margin:0">Pot Growth Trajectory</h2>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-swatch" style="background:#0d9488"></span>Projected pot</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#94a3b8"></span>Contributions</span>
+              <span class="legend-item" id="target-legend" style="display:none"><span class="legend-swatch dashed"></span>Target pot</span>
+            </div>
+          </div>
+          <div class="chart-wrap" id="chart-wrap">
+            <svg id="trajectory-chart" class="chart-svg" viewBox="0 0 680 260" aria-label="Retirement pot trajectory chart"></svg>
+            <div id="chart-tooltip" class="chart-tooltip"></div>
+          </div>
+        </section>
+
+        <section class="card" id="assistant-card">
+          <h2 class="card-title">
+            <span>Assistant Analysis</span>
+            <span class="badge" id="assistant-badge">Ready</span>
+          </h2>
+          <div id="assistant-body">
+            <p class="muted-placeholder">Click <strong>Update Forecast &amp; Ask Assistant</strong> to get a tailored breakdown and suggested actions for your plan.</p>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">
+            <span>Saved Scenarios</span>
+            <button type="button" id="refresh-scenarios" class="btn-secondary" style="padding:0.25rem 0.6rem;font-size:0.78rem">Refresh</button>
+          </h2>
+          <form id="scenario-form" class="scenario-form">
+            <input id="scenario-email" type="email" placeholder="you@example.com" required>
+            <input id="scenario-name" type="text" placeholder="Scenario name (e.g. Base case)" maxlength="80" required>
+            <button type="submit" class="btn-secondary">Save Scenario</button>
+          </form>
+          <div id="scenario-error" class="error-banner" role="alert" style="margin-bottom:0.75rem"></div>
+          <div id="scenarios-list">
+            <p class="muted-placeholder">Loading saved scenarios…</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const fmtGBP = (n) => new Intl.NumberFormat("en-GB", {
+      style: "currency",
+      currency: "GBP",
+      maximumFractionDigits: 0
+    }).format(n);
+
+    const els = {
+      form: document.getElementById("forecast-form"),
+      current_age: document.getElementById("current_age"),
+      retirement_age: document.getElementById("retirement_age"),
+      current_savings: document.getElementById("current_savings"),
+      monthly_contribution: document.getElementById("monthly_contribution"),
+      target_annual_income: document.getElementById("target_annual_income"),
+      annual_return_pct: document.getElementById("annual_return_pct"),
+      inflation_pct: document.getElementById("inflation_pct"),
+      question: document.getElementById("question"),
+      realRatePill: document.getElementById("real-rate-pill"),
+      submitBtn: document.getElementById("submit-btn"),
+      submitText: document.getElementById("submit-text"),
+      formError: document.getElementById("form-error"),
+      statusBanner: document.getElementById("status-banner"),
+      statusTitle: document.getElementById("status-title"),
+      statusSub: document.getElementById("status-sub"),
+      horizonBadge: document.getElementById("horizon-badge"),
+      kpiPot: document.getElementById("kpi-pot"),
+      kpiIncome: document.getElementById("kpi-income"),
+      kpiIncomeMonthly: document.getElementById("kpi-income-monthly"),
+      kpiGap: document.getElementById("kpi-gap"),
+      kpiGapSub: document.getElementById("kpi-gap-sub"),
+      chartSvg: document.getElementById("trajectory-chart"),
+      chartWrap: document.getElementById("chart-wrap"),
+      chartTooltip: document.getElementById("chart-tooltip"),
+      targetLegend: document.getElementById("target-legend"),
+      assistantBadge: document.getElementById("assistant-badge"),
+      assistantBody: document.getElementById("assistant-body"),
+      scenarioForm: document.getElementById("scenario-form"),
+      scenarioEmail: document.getElementById("scenario-email"),
+      scenarioName: document.getElementById("scenario-name"),
+      scenarioError: document.getElementById("scenario-error"),
+      scenariosList: document.getElementById("scenarios-list"),
+      refreshScenarios: document.getElementById("refresh-scenarios"),
+    };
+
+    const PRESETS = {
+      starter: {
+        current_age: 35, retirement_age: 65, current_savings: 20000,
+        monthly_contribution: 400, target_annual_income: 25000,
+        annual_return_pct: 5.0, inflation_pct: 2.5,
+        question: "Am I on track to retire at 65?"
+      },
+      early: {
+        current_age: 30, retirement_age: 55, current_savings: 45000,
+        monthly_contribution: 1200, target_annual_income: 32000,
+        annual_return_pct: 5.5, inflation_pct: 2.5,
+        question: "Can I realistically retire at 55 with £32,000 a year?"
+      },
+      catchup: {
+        current_age: 50, retirement_age: 68, current_savings: 85000,
+        monthly_contribution: 900, target_annual_income: 28000,
+        annual_return_pct: 5.0, inflation_pct: 2.5,
+        question: "How can I boost my retirement pot over the next 18 years?"
+      }
+    };
+
+    function bindRangePair(name) {
+      const num = document.getElementById(name);
+      const range = document.getElementById(`${name}_range`);
+      if (!num || !range) return;
+
+      range.addEventListener("input", () => {
+        num.value = range.value;
+        onInputsChanged();
+      });
+
+      num.addEventListener("input", () => {
+        if (num.value !== "") {
+          const v = Number(num.value);
+          if (!Number.isNaN(v)) {
+            range.value = Math.min(Number(range.max), Math.max(Number(range.min), v));
+          }
+        }
+        onInputsChanged();
+      });
+    }
+
+    ["current_age", "retirement_age", "current_savings", "monthly_contribution", "target_annual_income"].forEach(bindRangePair);
+    els.annual_return_pct.addEventListener("input", onInputsChanged);
+    els.inflation_pct.addEventListener("input", onInputsChanged);
+
+    function getForecastPayload() {
+      const targetRaw = els.target_annual_income.value.trim();
+      return {
+        current_age: Number(els.current_age.value),
+        retirement_age: Number(els.retirement_age.value),
+        current_savings: Number(els.current_savings.value),
+        monthly_contribution: Number(els.monthly_contribution.value),
+        annual_return_pct: Number(els.annual_return_pct.value),
+        inflation_pct: Number(els.inflation_pct.value),
+        target_annual_income: targetRaw === "" ? null : Number(targetRaw),
+      };
+    }
+
+    function updateRealRateBadge() {
+      const r = Number(els.annual_return_pct.value) || 0;
+      const inf = Number(els.inflation_pct.value) || 0;
+      const real = ((1 + r / 100) / (1 + inf / 100) - 1) * 100;
+      els.realRatePill.textContent = `${real.toFixed(1)}% real`;
+    }
+
+    function validateLocally(p) {
+      if (Number.isNaN(p.current_age) || p.current_age < 18 || p.current_age > 80) {
+        return "Current age must be between 18 and 80.";
+      }
+      if (Number.isNaN(p.retirement_age) || p.retirement_age < 40 || p.retirement_age > 85) {
+        return "Retirement age must be between 40 and 85.";
+      }
+      if (p.retirement_age <= p.current_age) {
+        return "Retirement age must be greater than current age.";
+      }
+      if (p.current_savings < 0 || p.monthly_contribution < 0) {
+        return "Savings and contributions cannot be negative.";
+      }
+      return null;
+    }
+
+    function showFormError(msg) {
+      if (!msg) {
+        els.formError.textContent = "";
+        els.formError.classList.remove("visible");
+      } else {
+        els.formError.textContent = msg;
+        els.formError.classList.add("visible");
+      }
+    }
+
+    // Client-side series mirroring app/forecast.py for smooth chart rendering
+    function computeSeries(p) {
+      const years = p.retirement_age - p.current_age;
+      const realAnnual = (1 + p.annual_return_pct / 100) / (1 + p.inflation_pct / 100) - 1;
+      const r = Math.pow(1 + realAnnual, 1 / 12) - 1;
+      let balance = p.current_savings;
+      let contributed = p.current_savings;
+      const points = [{ age: p.current_age, yearOffset: 0, pot: balance, contributed }];
+
+      for (let y = 1; y <= years; y++) {
+        for (let m = 0; m < 12; m++) {
+          balance = balance * (1 + r) + p.monthly_contribution;
+          contributed += p.monthly_contribution;
+        }
+        points.push({ age: p.current_age + y, yearOffset: y, pot: balance, contributed });
+      }
+      return points;
+    }
+
+    function renderChart(p) {
+      const svg = els.chartSvg;
+      const points = computeSeries(p);
+      const targetPot = p.target_annual_income != null && p.target_annual_income > 0
+        ? p.target_annual_income / 0.04
+        : null;
+
+      els.targetLegend.style.display = targetPot ? "inline-flex" : "none";
+
+      const W = 680, H = 260;
+      const pad = { top: 18, right: 20, bottom: 32, left: 66 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const maxPot = Math.max(
+        ...points.map(pt => pt.pot),
+        targetPot || 0,
+        1000
+      ) * 1.08;
+
+      const minAge = points[0].age;
+      const maxAge = points[points.length - 1].age;
+      const xOf = (age) => pad.left + ((age - minAge) / Math.max(1, maxAge - minAge)) * plotW;
+      const yOf = (val) => pad.top + plotH - (val / maxPot) * plotH;
+
+      const potPath = points.map((pt, i) => `${i === 0 ? "M" : "L"}${xOf(pt.age).toFixed(1)},${yOf(pt.pot).toFixed(1)}`).join(" ");
+      const contribPath = points.map((pt, i) => `${i === 0 ? "M" : "L"}${xOf(pt.age).toFixed(1)},${yOf(pt.contributed).toFixed(1)}`).join(" ");
+      const areaPath = `${potPath} L${xOf(maxAge).toFixed(1)},${(pad.top + plotH).toFixed(1)} L${xOf(minAge).toFixed(1)},${(pad.top + plotH).toFixed(1)} Z`;
+
+      // Grid lines (4 ticks)
+      let gridHtml = "";
+      for (let i = 0; i <= 4; i++) {
+        const val = (maxPot / 4) * i;
+        const y = yOf(val);
+        gridHtml += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#e5e7eb" stroke-width="1" />`;
+        const label = val >= 1e6 ? `£${(val / 1e6).toFixed(1)}m` : `£${Math.round(val / 1000)}k`;
+        gridHtml += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b">${label}</text>`;
+      }
+
+      // X-axis ticks
+      const step = Math.max(1, Math.ceil((maxAge - minAge) / 6));
+      let xTicks = "";
+      for (let age = minAge; age <= maxAge; age += step) {
+        const x = xOf(age);
+        xTicks += `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#64748b">Age ${age}</text>`;
+      }
+      if ((maxAge - minAge) % step !== 0) {
+        xTicks += `<text x="${xOf(maxAge)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#64748b">Age ${maxAge}</text>`;
+      }
+
+      const targetLine = targetPot
+        ? `<line x1="${pad.left}" y1="${yOf(targetPot)}" x2="${W - pad.right}" y2="${yOf(targetPot)}" stroke="#d97706" stroke-width="1.75" stroke-dasharray="5,5" />`
+        : "";
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="potGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0d9488" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#0d9488" stop-opacity="0.01" />
+          </linearGradient>
+        </defs>
+        ${gridHtml}
+        ${xTicks}
+        <path d="${areaPath}" fill="url(#potGrad)" />
+        <path d="${contribPath}" fill="none" stroke="#94a3b8" stroke-width="2" />
+        <path d="${potPath}" fill="none" stroke="#0d9488" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" />
+        ${targetLine}
+        <line id="hover-line" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" stroke="#0f172a" stroke-opacity="0.25" stroke-width="1" style="display:none" />
+        <circle id="hover-dot" cx="0" cy="0" r="4.5" fill="#0d9488" stroke="#fff" stroke-width="2" style="display:none" />
+        <rect id="hover-hit" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair" />
+      `;
+
+      const hit = svg.getElementById("hover-hit");
+      const hLine = svg.getElementById("hover-line");
+      const hDot = svg.getElementById("hover-dot");
+
+      hit.addEventListener("mousemove", (e) => {
+        const rect = svg.getBoundingClientRect();
+        const svgX = ((e.clientX - rect.left) / rect.width) * W;
+        const ratio = Math.min(1, Math.max(0, (svgX - pad.left) / plotW));
+        const idx = Math.round(ratio * (points.length - 1));
+        const pt = points[idx];
+        const cx = xOf(pt.age);
+        const cy = yOf(pt.pot);
+
+        hLine.setAttribute("x1", cx);
+        hLine.setAttribute("x2", cx);
+        hLine.style.display = "block";
+        hDot.setAttribute("cx", cx);
+        hDot.setAttribute("cy", cy);
+        hDot.style.display = "block";
+
+        const growth = pt.pot - pt.contributed;
+        els.chartTooltip.innerHTML = `
+          <div><strong>Age ${pt.age}</strong> (Year ${pt.yearOffset})</div>
+          <div>Projected pot: <strong>${fmtGBP(pt.pot)}</strong></div>
+          <div>Contributed: ${fmtGBP(pt.contributed)}</div>
+          <div>Real growth: ${fmtGBP(growth)}</div>
+        `;
+        els.chartTooltip.style.opacity = "1";
+        const tipLeft = Math.min(rect.width - 175, Math.max(8, (cx / W) * rect.width - 80));
+        const tipTop = Math.max(4, (cy / H) * rect.height - 82);
+        els.chartTooltip.style.left = `${tipLeft}px`;
+        els.chartTooltip.style.top = `${tipTop}px`;
+      });
+
+      hit.addEventListener("mouseleave", () => {
+        hLine.style.display = "none";
+        hDot.style.display = "none";
+        els.chartTooltip.style.opacity = "0";
+      });
+    }
+
+    function renderForecastResult(res, p) {
+      els.horizonBadge.textContent = `${res.years_to_retirement} years`;
+      els.kpiPot.textContent = fmtGBP(res.projected_pot_todays_money);
+      els.kpiIncome.textContent = `${fmtGBP(res.sustainable_annual_income)}/yr`;
+      els.kpiIncomeMonthly.textContent = `${fmtGBP(res.sustainable_annual_income / 12)}/mo at 4% rule`;
+
+      els.statusBanner.classList.remove("on-track", "shortfall");
+
+      if (res.on_track === true) {
+        const surplus = res.sustainable_annual_income - p.target_annual_income;
+        els.statusBanner.classList.add("on-track");
+        els.statusTitle.textContent = "On track for your target income";
+        els.statusSub.textContent = `Projected income exceeds your ${fmtGBP(p.target_annual_income)}/yr goal by ${fmtGBP(surplus)}/yr.`;
+        els.kpiGap.textContent = `+${fmtGBP(surplus)}/yr`;
+        els.kpiGap.style.color = "var(--success)";
+        els.kpiGapSub.textContent = "Annual surplus";
+      } else if (res.on_track === false) {
+        els.statusBanner.classList.add("shortfall");
+        els.statusTitle.textContent = "Projected shortfall";
+        els.statusSub.textContent = `Short of your ${fmtGBP(p.target_annual_income)}/yr target by ${fmtGBP(res.shortfall_annual)}/yr.`;
+        els.kpiGap.textContent = `-${fmtGBP(res.shortfall_annual)}/yr`;
+        els.kpiGap.style.color = "var(--warn)";
+        els.kpiGapSub.textContent = "Annual shortfall";
+      } else {
+        els.statusTitle.textContent = "Projection ready";
+        els.statusSub.textContent = "Add a target annual income to check if you are on track.";
+        els.kpiGap.textContent = "No target";
+        els.kpiGap.style.color = "var(--text-muted)";
+        els.kpiGapSub.textContent = "Optional target not set";
+      }
+
+      renderChart(p);
+    }
+
+    let forecastTimer = null;
+    async function refreshForecastOnly() {
+      const p = getForecastPayload();
+      const err = validateLocally(p);
+      if (err) {
+        showFormError(err);
+        return;
+      }
+      showFormError(null);
+      try {
+        const res = await fetch("/forecast", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(p),
+        });
+        if (!res.ok) {
+          showFormError("Invalid input values.");
+          return;
+        }
+        const data = await res.json();
+        renderForecastResult(data, p);
+      } catch {
+        showFormError("Could not reach forecast service.");
+      }
+    }
+
+    function onInputsChanged() {
+      updateRealRateBadge();
+      clearTimeout(forecastTimer);
+      forecastTimer = setTimeout(refreshForecastOnly, 120);
+    }
+
+    function renderAssistant(data) {
+      els.assistantBadge.textContent = data.ai_generated ? "AI Generated" : "Deterministic Summary";
+      els.assistantBadge.classList.toggle("ai", Boolean(data.ai_generated));
+
+      const out = data.output;
+      const pointsHtml = out.key_points.map(pt => `<li>${escapeHtml(pt)}</li>`).join("");
+      const actionsHtml = out.suggested_actions.length
+        ? `<div class="assistant-section-title">Suggested Actions</div>
+           <div class="actions-grid">${out.suggested_actions.map(a => `<div class="action-item">${escapeHtml(a)}</div>`).join("")}</div>`
+        : "";
+
+      els.assistantBody.innerHTML = `
+        <p class="assistant-summary">${escapeHtml(out.summary)}</p>
+        <div class="assistant-section-title">Key Points</div>
+        <ul class="points-list">${pointsHtml}</ul>
+        ${actionsHtml}
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    els.form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const p = getForecastPayload();
+      const err = validateLocally(p);
+      if (err) {
+        showFormError(err);
+        return;
+      }
+      const q = els.question.value.trim();
+      if (q.length < 3) {
+        showFormError("Please enter a question (at least 3 characters).");
+        return;
+      }
+      showFormError(null);
+
+      els.submitBtn.disabled = true;
+      els.submitText.innerHTML = `<span class="spinner"></span> Analyzing…`;
+      els.assistantBadge.textContent = "Thinking…";
+      els.assistantBadge.classList.remove("ai");
+
+      try {
+        const [fRes, aRes] = await Promise.all([
+          fetch("/forecast", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(p),
+          }),
+          fetch("/assistant", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ forecast: p, question: q }),
+          }),
+        ]);
+
+        if (!fRes.ok) {
+          showFormError("Invalid forecast input: " + await fRes.text());
+          return;
+        }
+        renderForecastResult(await fRes.json(), p);
+
+        if (!aRes.ok) {
+          els.assistantBody.innerHTML = `<p class="muted-placeholder" style="color:var(--danger)">Assistant error: ${escapeHtml(await aRes.text())}</p>`;
+          els.assistantBadge.textContent = "Error";
+          return;
+        }
+        renderAssistant(await aRes.json());
+      } catch {
+        showFormError("Network error while contacting the server.");
+      } finally {
+        els.submitBtn.disabled = false;
+        els.submitText.textContent = "Update Forecast & Ask Assistant";
+      }
+    });
+
+    // Presets
+    document.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const preset = PRESETS[btn.dataset.preset];
+        if (!preset) return;
+        for (const [k, v] of Object.entries(preset)) {
+          const input = document.getElementById(k);
+          const range = document.getElementById(`${k}_range`);
+          if (input) input.value = v;
+          if (range) range.value = v;
+        }
+        updateRealRateBadge();
+        refreshForecastOnly();
+      });
+    });
+
+    // Question chips
+    document.querySelectorAll("[data-q]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        els.question.value = btn.dataset.q;
+        els.question.focus();
+      });
+    });
+
+    // Scenarios
+    async function loadScenarios() {
+      try {
+        const res = await fetch("/scenarios");
+        if (!res.ok) throw new Error();
+        const groups = await res.json();
+        if (!groups.length) {
+          els.scenariosList.innerHTML = `<p class="muted-placeholder">No saved scenarios yet. Save one above to compare plans.</p>`;
+          return;
+        }
+        els.scenariosList.innerHTML = groups.map(g => `
+          <div class="scenario-group">
+            <div class="scenario-email">${escapeHtml(g.email)}</div>
+            ${g.scenarios.map(s => `
+              <div class="scenario-row">
+                <span>${escapeHtml(s.name)}</span>
+                <span class="scenario-pot">${fmtGBP(s.projected_pot)}</span>
+              </div>
+            `).join("")}
+          </div>
+        `).join("");
+      } catch {
+        els.scenariosList.innerHTML = `<p class="muted-placeholder">Unable to load scenarios.</p>`;
+      }
+    }
+
+    els.scenarioForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      els.scenarioError.classList.remove("visible");
+      const p = getForecastPayload();
+      const err = validateLocally(p);
+      if (err) {
+        els.scenarioError.textContent = err;
+        els.scenarioError.classList.add("visible");
+        return;
+      }
+      try {
+        const res = await fetch("/scenarios", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: els.scenarioEmail.value.trim(),
+            name: els.scenarioName.value.trim(),
+            forecast: p,
+          }),
+        });
+        if (!res.ok) {
+          els.scenarioError.textContent = "Could not save scenario.";
+          els.scenarioError.classList.add("visible");
+          return;
+        }
+        els.scenarioName.value = "";
+        await loadScenarios();
+      } catch {
+        els.scenarioError.textContent = "Network error saving scenario.";
+        els.scenarioError.classList.add("visible");
+      }
+    });
+
+    els.refreshScenarios.addEventListener("click", loadScenarios);
+
+    // Initial load
+    updateRealRateBadge();
+    refreshForecastOnly();
+    loadScenarios();
+  </script>
+</body>
+</html>
